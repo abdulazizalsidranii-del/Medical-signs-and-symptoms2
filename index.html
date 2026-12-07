@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نموذج الاختبار التفاعلي الشامل - مقرر المصطلحات الطبية (كلية الخليج)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', sans-serif; background-color: #F4F8FB; }
+    .font-en { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b-2 border-[#0077B6] shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold text-[#00427A]">🎯 محاكي اختبار المصطلحات الطبية - كلية الخليج</h1>
+        <p class="text-xs text-[#0077B6] font-bold">جميع أسئلة الملف المرفوع (50 صح وخطأ + 58 اختياري + 10 إكمال + التعداد والمقالي المحدّث + أبعاد الجودة)</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <div id="score-badge" class="px-3.5 py-1.5 rounded-xl bg-[#EBF5FB] border border-[#B8D8EE] text-[#00427A] text-xs sm:text-sm font-extrabold">
+          النتيجة: <span id="score-val">0</span> / <span id="answered-val">0</span>
+        </div>
+        <button onclick="resetAll()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs">
+          🔄 إعادة الاختبار
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="max-w-5xl w-full mx-auto px-4 pt-5">
+    <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-[#B8D8EE] shadow-xs">
+      <button onclick="switchTab('tf')" id="tab-tf" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl bg-[#00427A] text-white text-xs sm:text-sm font-extrabold">1️⃣ صح وخطأ (50)</button>
+      <button onclick="switchTab('mcq')" id="tab-mcq" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl bg-[#EBF5FB] text-[#00427A] text-xs sm:text-sm font-extrabold">2️⃣ اختيار من متعدد (58)</button>
+      <button onclick="switchTab('comp')" id="tab-comp" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl bg-[#EBF5FB] text-[#00427A] text-xs sm:text-sm font-extrabold">3️⃣ أكمل البادئات (10)</button>
+      <button onclick="switchTab('list')" id="tab-list" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl bg-[#EBF5FB] text-[#00427A] text-xs sm:text-sm font-extrabold">4️⃣ التعداد والمقالي (10)</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
+    <!-- Section 1: True / False -->
+    <section id="sec-tf" class="space-y-3"></section>
+
+    <!-- Section 2: MCQs -->
+    <section id="sec-mcq" class="hidden space-y-4"></section>
+
+    <!-- Section 3: Complete -->
+    <section id="sec-comp" class="hidden space-y-3"></section>
+
+    <!-- Section 4: Lists & Essays -->
+    <section id="sec-list" class="hidden space-y-4"></section>
+  </main>
+
+  <script>
+    const tfQuestions = [
+      { q: "signs refer to patient’s experience. They are also subjective", ans: "False", exp: "خطأ (False) — الأعراض (Symptoms) هي الذاتية وتخص تجربة المريض، أما العلامات (Signs) فهي موضوعية يلاحظها الآخرون." },
+      { q: "symptoms are things others can see or observe", ans: "False", exp: "خطأ (False) — هذه خصائص العلامات (Signs) وليست الأعراض." },
+      { q: "Rashes are examples of signs", ans: "True", exp: "صح (True) — الطفح الجلدي وتغير لون الجلد من أمثلة العلامات." },
+      { q: "Pain and fatigue are examples of symptoms", ans: "True", exp: "صح (True) — الألم والإرهاق يشعر بهما المريض فقط فهي أعراض." },
+      { q: "Sputum is the feeling that the individual can't get enough air into lungs", ans: "False", exp: "خطأ (False) — هذا تعريف ضيق التنفس (Dyspnea)، أما Sputum فهو البلغم." },
+      { q: "Orthopnea is shortness of breath when lying down", ans: "True", exp: "صح (True) — ضيق التنفس عند الاستلقاء ويخف بالجلوس أو الوقوف." },
+      { q: "Cough: is to force air out of lungs through nose", ans: "False", exp: "خطأ (False) — السعال يخرج الهواء عبر الحلق (throat) وليس الأنف (nose)." },
+      { q: "Sneezing: is an involuntary burst of air forced from your lungs through throat", ans: "False", exp: "خطأ (False) — العطاس يخرج عبر الأنف والفم (nose and mouth) وليس الحلق فقط." },
+      { q: "Bradypnea means that a person takes fewer breaths per minute than is usual", ans: "True", exp: "صح (True) — البادئة Brady تعني بطء." },
+      { q: "Hemoptysis is the expectoration of blood", ans: "True", exp: "صح (True) — نفث/بصق الدم من الجهاز التنفسي السفلي." },
+      { q: "Hyperthermia is high blood sugar is where the level of sugar in blood is too high.", ans: "False", exp: "خطأ (False) — Hyperthermia هي ارتفاع حرارة الجسم، أما ارتفاع السكر فهو Hyperglycemia." },
+      { q: "Hypothermia is a condition in which blood sugar (glucose) level is lower than the standard range", ans: "False", exp: "خطأ (False) — Hypothermia هي انخفاض حرارة الجسم، أما نقص السكر فهو Hypoglycemia." },
+      { q: "Hypoglycemia is defined as abnormal decrease in body temperature", ans: "False", exp: "خطأ (False) — تم عكس التعريفين في السؤال." },
+      { q: "Hyperglycemia is abnormally high body temperature", ans: "False", exp: "خطأ (False) — Hyperglycemia تعني ارتفاع سكر الدم." },
+      { q: "Fracture is a partial or complete break in the continuity of a bone", ans: "True", exp: "صح (True) — تعريف الكسر." },
+      { q: "Polyphagia is a feeling of extreme, insatiable hunger", ans: "True", exp: "صح (True) — النهام / الجوع المفرط." },
+      { q: "Polydipsia is a medical term that means excessive thirst", ans: "True", exp: "صح (True) — العطاش / العطش المفرط." },
+      { q: "Fainting extreme tiredness.", ans: "False", exp: "خطأ (False) — التعب الشديد هو Fatigue، أما Fainting فهو الإغماء." },
+      { q: "Syncope is a sudden and temporary loss of consciousness", ans: "True", exp: "صح (True) — Syncope هو المرادف الطبي للإغماء (Fainting)." },
+      { q: "Dizziness is loss of balance or the sense of not feeling steady", ans: "True", exp: "صح (True) — تعريف الدوخة." },
+      { q: "COPD is a respiratory disease that leads to inflammation that causes the muscles of the airways to tighten", ans: "False", exp: "خطأ (False) — هذا تعريف الربو (Asthma)." },
+      { q: "Asthma happens when your airways and lungs become damaged, making it harder to breathe", ans: "False", exp: "خطأ (False) — هذا تعريف الانسداد الرئوي المزمن (COPD)." },
+      { q: "Pneumonia is inflammation and fluid in lungs caused by an infection", ans: "True", exp: "صح (True) — تعريف الالتهاب الرئوي." },
+      { q: "Pulmonary embolism is a vaccine-preventable respiratory infection caused primarily by influenza A and B viruses", ans: "False", exp: "خطأ (False) — هذا تعريف الإنفلونزا (Flu)." },
+      { q: "Flu happens when one or more of arteries in lungs gets blocked by a blood clot, fat or tumour", ans: "False", exp: "خطأ (False) — هذا تعريف الانصمام الرئوي (Pulmonary embolism)." },
+      { q: "Cholecystitis are hardened deposits of digestive fluid that can form in the gallbladder", ans: "False", exp: "خطأ (False) — الرواسب المتصلبة هي حصوات المرارة (Gallstones)." },
+      { q: "Gallstones is swelling and irritation, called inflammation, of the gallbladder.", ans: "False", exp: "خطأ (False) — التهاب المرارة هو Cholecystitis." },
+      { q: "Peptic ulcers are open sores that develop on the inside lining of your stomach and the upper portion of your small intestine.", ans: "True", exp: "صح (True) — تعريف القرحة الهضمية." },
+      { q: "Hepatomegaly is a symptom of an underlying disease. It could be a transient infection or something more serious. It is enlarged spleen", ans: "False", exp: "خطأ (False) — Hepatomegaly تعني تضخم الكبد (enlarged liver) وليس الطحال." },
+      { q: "Splenomegaly is the medical term for an enlarged liver. It is a symptom of an underlying disease, not a disease in itself", ans: "False", exp: "خطأ (False) — Splenomegaly تعني تضخم الطحال وليس الكبد." },
+      { q: "Management are the materials, money, and other things that they have and can use in order to function properly", ans: "False", exp: "خطأ (False) — هذا تعريف الموارد (Resources)." },
+      { q: "Resources the act or manner of managing; handling, direction, or control.", ans: "False", exp: "خطأ (False) — هذا تعريف الإدارة (Management)." },
+      { q: "Department means relating to or involving money.", ans: "False", exp: "خطأ (False) — ما يتعلق بالمال هو Financial." },
+      { q: "Human resources: the workforce of an organization", ans: "True", exp: "صح (True) — الموارد البشرية هي القوى العاملة." },
+      { q: "Organizing is to arrange elements into a whole of interdependent parts", ans: "True", exp: "صح (True) — تعريف التنظيم." },
+      { q: "Planning is the act or process of making or carrying out plans", ans: "True", exp: "صح (True) — تعريف التخطيط." },
+      { q: "Staffing is the management of the number and types of workers needed in an organization", ans: "True", exp: "صح (True) — تعريف التوظيف." },
+      { q: "Scheduling is the process of adding new individuals to a population or sub population", ans: "False", exp: "خطأ (False) — إضافة أفراد جدد هو الاستقطاب (Recruitment)." },
+      { q: "Cooperation is the act of making all the people involved in a plan or activity work together in an organized way", ans: "False", exp: "خطأ (False) — هذا تعريف التنسيق (Coordination)." },
+      { q: "Coordination is the act of working together with someone", ans: "False", exp: "خطأ (False) — العمل معاً هو التعاون (Cooperation)." },
+      { q: "Noncritical items need to be sterilized", ans: "False", exp: "خطأ (False) — الأدوات غير الحرجة (Non-critical items) تحتاج إلى تطهير منخفض المستوى (LLD) وليس تعقيماً." },
+      { q: "Critical items must be disinfected", ans: "False", exp: "خطأ (False) — الأدوات الحرجة (Critical items) التي تدخل الأنسجة أو مجرى الدم يجب تعقيمها (Sterilization) وليس تطهيرها فقط." },
+      { q: "Semi critical items must be sterilized", ans: "False", exp: "خطأ (False) — الأدوات شبه الحرجة (Semi-critical items) تحتاج إلى تطهير عالي المستوى (High-level disinfection - HLD)." },
+      { q: "Disinfectant is Usually a chemical agent that destroys disease-causing pathogens", ans: "True", exp: "صح (True) — تعريف المطهر (Disinfectant)." },
+      { q: "eye protection and hair covering are personnel protective equipment", ans: "True", exp: "صح (True) — واقي العين وغطاء الشعر من معدات الوقاية الشخصية (PPE)." },
+      { q: "Reusable Medical Device are devices intended for repeated use on different patients without decontamination between uses", ans: "False", exp: "خطأ (False) — يجب إزالة التلوث وإعادة معالجتها بين كل مريض وآخر." },
+      { q: "Spore is Relatively water-poor round or elliptical resting cell", ans: "True", exp: "صح (True) — تعريف البَوْغ البكتيري (Spore)." },
+      { q: "Sterilization kills all pathogenic microorganisms", ans: "True", exp: "صح (True) — التعقيم يقضي على جميع أشكال الحياة الميكروبية بما فيها الأبواغ." },
+      { q: "Disinfection may be chemical or thermal", ans: "True", exp: "صح (True) — التطهير قد يكون بالتدمير الحراري أو الكيميائي." },
+      { q: "Noncritical items touch only mucous membrane", ans: "False", exp: "خطأ (False) — الأدوات غير الحرجة تلامس الجلد السليم فقط (intact skin)." }
+    ];
+
+    const mcqQuestions = [
+      { q: "1. -------------------- is defined as a breathing rate that is higher than normal.", opts: ["a) Tachypnea", "b) Bradypnea", "c) Stiffness", "d) Tremor"], ans: "a) Tachypnea" },
+      { q: "2. ---------------- is the sensation of pain or tightness in muscles.", opts: ["a) Tachypnea", "b) Bradypnea", "c) Stiffness", "d) Tremor"], ans: "c) Stiffness" },
+      { q: "3. ------------------------- is a neurological condition that includes shaking or trembling movements in one or more parts of the body", opts: ["a) Tachypnea", "b) Bradypnea", "c) Stiffness", "d) Tremor"], ans: "d) Tremor" },
+      { q: "4. --------------------- is pain in the head or face", opts: ["a) headache", "b) paralysis", "c) seizure", "d) unconsciousness"], ans: "a) headache" },
+      { q: "5. -------------------- is a state in which an individual lacks awareness of their environment", opts: ["a) headache", "b) paralysis", "c) seizure", "d) unconsciousness"], ans: "d) unconsciousness" },
+      { q: "6. -------------------- is a loss of motor function in one or more muscles.", opts: ["a) headache", "b) paralysis", "c) seizure", "d) unconsciousness"], ans: "b) paralysis" },
+      { q: "7. -------------------- is abnormal electrical activity in brain. It causes changes in awareness and muscle control.", opts: ["a) headache", "b) paralysis", "c) seizure", "d) unconsciousness"], ans: "c) seizure" },
+      { q: "8. -------------------- refers to a decline in cognitive (mental) ability, affecting ability to think, learn and understand", opts: ["a) headache", "b) paralysis", "c) seizure", "d) confusion"], ans: "d) confusion" },
+      { q: "9. --------------- is passing loose watery stool three times or more a day", opts: ["a) diarrhea", "b) Constipation", "c) Melena", "d) Colic"], ans: "a) diarrhea" },
+      { q: "10. ------------------------ is the forceful ejection of some or all of the contents of the stomach through the mouth", opts: ["a) vomiting", "b) Constipation", "c) Melena", "d) Colic"], ans: "a) vomiting" },
+      { q: "11. ---------------------- is an attack of acute abdominal pain localized in a hollow organ", opts: ["a) vomiting", "b) Constipation", "c) Melena", "d) Colic"], ans: "d) Colic" },
+      { q: "12. --------------------- is a stomach distress with distaste for food and an urge to vomit.", opts: ["a) vomiting", "b) Nausea", "c) Melena", "d) Colic"], ans: "b) Nausea" },
+      { q: "13. ------------------- is defined as having fewer than three bowel movements per week with stool that are hard, dry or lumpy", opts: ["a) diarrhea", "b) Constipation", "c) Melena", "d) Colic"], ans: "b) Constipation" },
+      { q: "14. ---------------- is for the black, tarry stool that comes from bleeding in your upper gastrointestinal (GI) tract", opts: ["a) diarrhea", "b) Constipation", "c) Melena", "d) Colic"], ans: "c) Melena" },
+      { q: "15. ------------------ is when your skin, lips and/or nails turn a bluish tone.", opts: ["Cyanosis", "Pallor", "Abrasion", "Edema"], ans: "Cyanosis" },
+      { q: "16. --------------- is swelling caused by extra fluid trapped in the body's tissues.", opts: ["Cyanosis", "Pallor", "Abrasion", "Edema"], ans: "Edema" },
+      { q: "17. ----------------- is a change of the skin that affects its color, appearance, or texture", opts: ["Cyanosis", "Pallor", "Abrasion", "Rash"], ans: "Rash" },
+      { q: "18. ------------------ is the medical term for bruises.", opts: ["Cyanosis", "Pallor", "Abrasion", "Ecchymosis"], ans: "Ecchymosis" },
+      { q: "19. ----------------- is deficiency of color especially of the face", opts: ["Cyanosis", "Pallor", "Abrasion", "Ecchymosis"], ans: "Pallor" },
+      { q: "20. --------------- is a superficial rub or wearing off of the skin", opts: ["Cyanosis", "Pallor", "Abrasion", "Ecchymosis"], ans: "Abrasion" },
+      { q: "21. ------------------ is low blood pressure", opts: ["Hypertension", "Hypotension", "Tachycardia", "Bradycardia"], ans: "Hypotension" },
+      { q: "22. ---------------- is a slow heart rate. Heart beats fewer than 60 times a minute", opts: ["Hypertension", "Hypotension", "Tachycardia", "Bradycardia"], ans: "Bradycardia" },
+      { q: "23. --------------------- is the medical term for a heart rate over 100 beats a minute", opts: ["Hypertension", "Hypotension", "Tachycardia", "Bradycardia"], ans: "Tachycardia" },
+      { q: "24. -------------------- is bleeding from a damaged blood vessel", opts: ["Hypertension", "Hypotension", "Hemorrhage", "Bradycardia"], ans: "Hemorrhage" },
+      { q: "25. -------------------- is when the pressure in blood vessels is too high more than (140/90 mmHg).", opts: ["Hypertension", "Hypotension", "Hemorrhage", "Bradycardia"], ans: "Hypertension" },
+      { q: "26. -------------------- Painful urination", opts: ["Dysuria", "Anuria", "Haematuria", "Nocturia"], ans: "Dysuria" },
+      { q: "27. ------------------ is the lack of urine production", opts: ["Dysuria", "Anuria", "Haematuria", "Nocturia"], ans: "Anuria" },
+      { q: "28. -------------------- is producing a higher volume of urine over the course of the day", opts: ["Dysuria", "Polyuria", "Haematuria", "Nocturia"], ans: "Polyuria" },
+      { q: "29. ---------------------- is regularly waking up more than once to urinate", opts: ["Dysuria", "Polyuria", "Haematuria", "Nocturia"], ans: "Nocturia" },
+      { q: "30. ---------------------- is presence of blood in urine", opts: ["Dysuria", "Polyuria", "Haematuria", "Nocturia"], ans: "Haematuria" },
+      { q: "31. --------------------- is inflammation in stomach lining", opts: ["Gastritis", "Gastroenteritis", "Colitis", "Hemorrhoid"], ans: "Gastritis" },
+      { q: "32. ------------------ are conditions that cause inflammation of bowel", opts: ["Gastritis", "Gastroenteritis", "Colitis", "Hemorrhoid"], ans: "Colitis" },
+      { q: "33. -------------------- is when inflammation spreads from stomach into intestines", opts: ["Gastritis", "Gastroenteritis", "Colitis", "Hemorrhoid"], ans: "Gastroenteritis" },
+      { q: "34. ----------------- is irregular heart beats", opts: ["Arrhythmias", "Angina", "Heart attack", "Atherosclerosis"], ans: "Arrhythmias" },
+      { q: "35. ------------------------- happens when the blood vessels that carry oxygen and nutrients from the heart to the rest of the body become thick and stiff.", opts: ["Arrhythmias", "Angina", "Heart attack", "Atherosclerosis (Arteriosclerosis)"], ans: "Atherosclerosis (Arteriosclerosis)" },
+      { q: "36. --------------- is when blood flow to heart is suddenly reduced, leading to heart muscle damage", opts: ["Arrhythmias", "Angina", "Heart attack", "Atherosclerosis"], ans: "Heart attack" },
+      { q: "37. ------------------ is a type of chest pain caused by reduced blood flow to the heart.", opts: ["Arrhythmias", "Angina", "Heart attack", "Atherosclerosis"], ans: "Angina" },
+      { q: "38. --------------------- are swollen, twisted and bulging veins that appear just under the skin in your legs, feet or ankles", opts: ["Arrhythmias", "Varicose vein", "Heart attack", "Atherosclerosis"], ans: "Varicose vein" },
+      { q: "39. ---------------- is a neurological condition that causes frequent and recurrent seizures", opts: ["Epilepsy", "Amputation", "Replacement", "Transplantation"], ans: "Epilepsy" },
+      { q: "40. -------------- is a medical procedure in which an organ, tissue, or cells are removed from one organism and placed in a recipient organism", opts: ["Epilepsy", "Amputation", "Replacement", "Transplantation"], ans: "Transplantation" },
+      { q: "41. ---------------- is the act of putting something or someone new in the place of another, or the person or thing that takes that place", opts: ["Epilepsy", "Amputation", "Replacement", "Transplantation"], ans: "Replacement" },
+      { q: "42. ------------------ people working together as a group in order to achieve something", opts: ["Team", "Negotiation", "Committee", "Motivation"], ans: "Team" },
+      { q: "43. ----------------- a small group of people chosen to represent a larger organization and either make decisions or collect information for it.", opts: ["Team", "Negotiation", "Committee", "Motivation"], ans: "Committee" },
+      { q: "44. ----------------- enthusiasm for doing something", opts: ["Team", "Negotiation", "Committee", "Motivation"], ans: "Motivation" },
+      { q: "45. ------------- someone who is paid to work for someone else", opts: ["Employee", "Employer", "Report", "Salary"], ans: "Employee" },
+      { q: "46. -------------- a fixed amount of money agreed every year as pay for an employee, usually paid directly into his or her bank account every month", opts: ["Employee", "Employer", "Report", "Salary"], ans: "Salary" },
+      { q: "47. ----------------- the person who is responsible for managing an organization", opts: ["Employee", "Employer", "Manager", "Salary"], ans: "Manager" },
+      { q: "48. -------------- the process of judging or calculating the quality, importance, amount, or value of something", opts: ["Evaluation", "Promotion", "Feedback", "Corrective Actions"], ans: "Evaluation" },
+      { q: "49. --------------- information or statements of opinion about something, such as a new product, that can tell you if it is successful or liked", opts: ["Evaluation", "Promotion", "Feedback", "Corrective Actions"], ans: "Feedback" },
+      { q: "50. ------------- means a problem-solving process with subsequent steps taken to remove the causes of a nonconformity or undesirable situation and designed to prevent their recurrence", opts: ["Evaluation", "Promotion", "Feedback", "Corrective Actions"], ans: "Corrective Actions" },
+      { q: "51. --------------------- is the removal of foreign material from objects and is normally accomplished using water with detergents or enzymatic products", opts: ["a) Cleaning", "b) Disinfection", "c) Sterilization", "d) Decontamination"], ans: "a) Cleaning" },
+      { q: "52. -------------------- destroys most recognized pathogenic microorganisms but not necessarily all microbial forms", opts: ["a) Cleaning", "b) Disinfection", "c) Sterilization", "d) Decontamination"], ans: "b) Disinfection" },
+      { q: "53. ------------------- results in the destruction of all forms of microbial life including bacteria, viruses, spores, and fungi", opts: ["a) Cleaning", "b) Disinfection", "c) Sterilization", "d) Decontamination"], ans: "c) Sterilization" },
+      { q: "54. ------------------- Specialized clothing or equipment worn by a healthcare worker", opts: ["a) Cleaning", "b) Disinfection", "c) Reusable Medical Device", "d) Personnel protective equipment"], ans: "d) Personnel protective equipment" },
+      { q: "55. ------------------- enter tissue or blood stream", opts: ["a) Critical items", "b) Noncritical items", "c) Semi critical items", "d) Personnel protective equipment"], ans: "a) Critical items" },
+      { q: "56. ----------------- come with contact with non intact skin or mucus membrane", opts: ["a) Critical items", "b) Noncritical items", "c) Semi critical items", "d) Personnel protective equipment"], ans: "c) Semi critical items" },
+      { q: "57. -------------- touch only intact skin", opts: ["a) Critical items", "b) Noncritical items", "c) Semi critical items", "d) Personnel protective equipment"], ans: "b) Noncritical items" },
+      { q: "58. ------------- cell wall or coat", opts: ["a) Bacteria", "b) Virus", "c) Fungi", "d) Spore"], ans: "d) Spore" }
+    ];
+
+    const compQuestions = [
+      { def: "is surgical puncture (بزل جراحي)", ans: ["centesis", "centisis"], display: "centesis (centisis)" },
+      { def: "is surgical removal (استئصال جراحي)", ans: ["ectomy"], display: "ectomy" },
+      { def: "is viewing of, normally with a scope (تنظير بالمنظار)", ans: ["oscopy"], display: "oscopy" },
+      { def: "related to the kidney (متعلق بالكلية)", ans: ["nephro", "nephro-"], display: "nephro-" },
+      { def: "related to the nose (متعلق بالأنف)", ans: ["rhino", "rhino-"], display: "rhino-" },
+      { def: "related to the chest (متعلق بالصدر)", ans: ["thoraco", "thoraco-"], display: "thoraco-" },
+      { def: "related to a blood vessel (متعلق بوعاء دموي)", ans: ["angio", "angio-"], display: "angio-" },
+      { def: "related to the large intestine colon (متعلق بالقولون)", ans: ["colo", "colo-", "colono", "colono-"], display: "colo- / colono-" },
+      { def: "related to the bladder (متعلق بالمثانة)", ans: ["cysto", "cysto-"], display: "cysto-" },
+      { def: "related to stomach (متعلق بالمعدة)", ans: ["gastro", "gastro-", "gastero", "gastero-"], display: "gastro- (gastero)" }
+    ];
+
+    const listAndEssayData = [
+      {
+        titleEn: "List 1: List five signs and symptoms of gastrointestinal tract",
+        titlePron: "لِسْت وَن: لِسْت (اذكر) فَايْف (خمسة) سَايْنْز (علامات) آند (و) سِمْبْتَمْز (أعراض) أُوف (لـ) غَاسْتْرُوإِنْتِسْتِينَل (الهضمي) تْرَاكْت (الجهاز)",
+        titleAr: "اذكر 5 علامات وأعراض للجهاز الهضمي",
+        items: [
+          { en: "Diarrhea", pron: "دَايَرِيَا", ar: "إسهال" },
+          { en: "Constipation", pron: "كُونْسْتِبِيشِن", ar: "إمساك" },
+          { en: "Melena", pron: "مِيلِينَا", ar: "تغوط أسود" },
+          { en: "Colic", pron: "كُولِك", ar: "مغص" },
+          { en: "Nausea", pron: "نُوزِيَا", ar: "غثيان" },
+          { en: "Vomiting", pron: "فُومِتِينْغ", ar: "تقيؤ" },
+          { en: "Hematemesis", pron: "هِيمَاتِيمِسِس", ar: "قيء دموي" }
+        ]
+      },
+      {
+        titleEn: "List 2: List five signs and symptoms of respiratory tract",
+        titlePron: "لِسْت تُو: لِسْت (اذكر) فَايْف (خمسة) سَايْنْز (علامات) آند (و) سِمْبْتَمْز (أعراض) أُوف (لـ) رِسْبِرَتُورِي (التنفسي) تْرَاكْت (الجهاز)",
+        titleAr: "اذكر 5 علامات وأعراض للجهاز التنفسي",
+        items: [
+          { en: "Dyspnea", pron: "دِسْبْنِيَا", ar: "ضيق التنفس" },
+          { en: "Orthopnea", pron: "أُورْثُوبْنِيَا", ar: "ضيق التنفس عند الاستلقاء" },
+          { en: "Sputum", pron: "سْبْيُوتَم", ar: "البلغم" },
+          { en: "Hemoptysis", pron: "هِيمُوبْتِسِس", ar: "نفث الدم" },
+          { en: "Cough", pron: "كَاف", ar: "السعال" },
+          { en: "Sneezing", pron: "سْنِيزِينْغ", ar: "العطاس" }
+        ]
+      },
+      {
+        titleEn: "List 3: List 5 urinary tract signs and symptoms",
+        titlePron: "لِسْت ثْرِي: لِسْت (اذكر) فَايْف (خمسة) يُورِنَرِي (البولية) تْرَاكْت (المسالك) سَايْنْز (علامات) آند (و) سِمْبْتَمْز (أعراض)",
+        titleAr: "اذكر 5 علامات وأعراض للمسالك البولية",
+        items: [
+          { en: "Dysuria", pron: "دِسْيُورِيَا", ar: "عسر التبول" },
+          { en: "Anuria", pron: "أَنْيُورِيَا", ar: "انقطاع البول" },
+          { en: "Polyuria", pron: "بُولِيُورِيَا", ar: "كثرة التبول" },
+          { en: "Nocturia", pron: "نُوكْتْيُورِيَا", ar: "التبول الليلي" },
+          { en: "Haematuria", pron: "هِيمَاتْيُورِيَا", ar: "بيلة دموية" }
+        ]
+      },
+      {
+        titleEn: "List 4: List 5 skin related signs and symptoms",
+        titlePron: "لِسْت فُور: لِسْت (اذكر) فَايْف (خمسة) سْكِن (الجلد) رِيلِيتِد (متعلقة بـ) سَايْنْز (علامات) آند (و) سِمْبْتَمْز (أعراض)",
+        titleAr: "اذكر 5 علامات وأعراض متعلقة بالجلد",
+        items: [
+          { en: "Ecchymosis", pron: "إِكِيمُوسِس", ar: "كدمات" },
+          { en: "Rash", pron: "رَاش", ar: "طفح جلدي" },
+          { en: "Edema", pron: "إِدِيمَا", ar: "وذمة / تورم" },
+          { en: "Abrasion", pron: "أَبْرِيجِن", ar: "سحجة" },
+          { en: "Pallor", pron: "بَالَر", ar: "شحوب" },
+          { en: "Cyanosis", pron: "سَايَنُوسِس", ar: "ازرقاق" }
+        ]
+      },
+      {
+        titleEn: "Essay 1: Spaulding Classification",
+        titlePron: "إِيسِي وَن (مقالي 1): سْبُولْدِينْغ (سبولدينج) كْلَاسِيفِيكِيشِن (تصنيف)",
+        titleAr: "تصنيف سبولدينج للأدوات الطبية",
+        items: [
+          { en: "Critical: Tissue/blood -> Sterilization", pron: "كْرِتِيكَل: تِيشُو / بْلَد -> سْتِيرِلايْزِيشِن", ar: "حرجة: أنسجة أو دم ← تعقيم" },
+          { en: "Semi-critical: Mucous/skin -> HLD", pron: "سِيمِي كْرِتِيكَل: مْيُوكَس / سْكِن -> إِتْش إِل دِي", ar: "شبه حرجة: أغشية مخاطية أو جلد غير سليم ← تطهير عالي المستوى" },
+          { en: "Non-critical: Intact skin -> LLD", pron: "نَان كْرِتِيكَل: إِنْتَاكْت سْكِن -> إِل إِل دِي", ar: "غير حرجة: جلد سليم فقط ← تطهير منخفض المستوى" }
+        ]
+      },
+      {
+        titleEn: "Essay 2: Environmental Cleaning Methods",
+        titlePron: "إِيسِي تُو (مقالي 2): إِنْفَايْرُونْمِنْتَل (البيئي) كْلِينِينْغ (التنظيف) مِيثُودْز (طرق)",
+        titleAr: "طرق التنظيف البيئي (مختصرة)",
+        items: [
+          { en: "MOH-approved disinfectants", pron: "إِم أُو إِتْش أَبْرُوفْد دِسْإِنْفِكْتَنْتْس", ar: "مطهرات معتمدة من وزارة الصحة" },
+          { en: "No cleaning during sterilization", pron: "نُو كْلِينِينْغ دْيُورِينْغ سْتِيرِلايْزِيشِن", ar: "ممنوع التنظيف أثناء التعقيم" },
+          { en: "Clean: clean-to-dirty, high-to-low", pron: "كْلِين: كْلِين تُو دِيرْتِي، هَاي تُو لُو", ar: "التنظيف: من النظيف للمتسخ، ومن الأعلى للأسفل" },
+          { en: "Mop floors each shift", pron: "مَاب فْلُورْز إِيتْش شِفْت", ar: "مسح الأرضيات كل وردية" },
+          { en: "Clean surfaces each shift", pron: "كْلِين سِيرْفِسِز إِيتْش شِفْت", ar: "تنظيف الأسطح كل وردية" },
+          { en: "Biological spill: spill kit", pron: "بَايُولُوجِيكَل سْبِل: سْبِل كِت", ar: "الانسكاب البيولوجي: حقيبة الانسكاب" }
+        ]
+      },
+      {
+        titleEn: "Essay 3: Criteria for Selection of Disinfectant",
+        titlePron: "إِيسِي ثْرِي (مقالي 3): كْرَايْتِيرِيَا (معايير) فُور (لـ) سِلِكْشِن (اختيار) أُوف (الـ) دِسْإِنْفِكْتَنْت (المطهر)",
+        titleAr: "معايير اختيار المطهر",
+        items: [
+          { en: "Fast acting", pron: "فَاسْت آكْتِينْغ", ar: "سريع المفعول" },
+          { en: "Nontoxic", pron: "نَان تُوكْسِك", ar: "غير سام" },
+          { en: "Surface compatible", pron: "سِيرْفِس كُومْبَاتِبِل", ar: "متوافق مع الأسطح" },
+          { en: "Odorless", pron: "أُودَرْلِس", ar: "عديم الرائحة" },
+          { en: "Soluble in water", pron: "سُولْيُوبِل إِن وُوتَر", ar: "قابل للذوبان في الماء" },
+          { en: "Stable", pron: "سْتِيبِل", ar: "ثابت / مستقر" },
+          { en: "Good cleaning properties", pron: "غُود كْلِينِينْغ بْرُوبَرْتِيز", ar: "خصائص تنظيف جيدة" },
+          { en: "Environmentally friendly", pron: "إِنْفَايْرُونْمِنْتَلِي فْرِينْدْلِي", ar: "صديق للبيئة" },
+          { en: "Economic", pron: "إِيكُونُومِك", ar: "اقتصادي" }
+        ]
+      },
+      {
+        titleEn: "Essay 4: Clinical Hospital Departments",
+        titlePron: "إِيسِي فُور (مقالي 4): كْلِينِيكَل (السريرية) هُوسْبِتَل (المستشفى) دِيبَارْتْمِنْتْس (أقسام)",
+        titleAr: "الأقسام السريرية في المستشفى (مختصرة بدون أقسام الأسرّة)",
+        items: [
+          { en: "Emergency Department (ED)", pron: "إِيمِيرْجِنْسِي دِيبَارْتْمِنْت", ar: "قسم الطوارئ" },
+          { en: "Operating Room (OR)", pron: "أُوبَرِيتِينْغ رُوم", ar: "غرفة العمليات" },
+          { en: "Labor & Delivery (L&D)", pron: "لِيبَر آند دِلِيفَرِي", ar: "الولادة" },
+          { en: "Pediatrics", pron: "بِيْدِيَاتْرِكْس", ar: "طب الأطفال" },
+          { en: "Oncology", pron: "أُونْكُولُوجِي", ar: "الأورام" },
+          { en: "Cardiology", pron: "كَارْدِيُولُوجِي", ar: "القلب" },
+          { en: "Radiology", pron: "رِيدِيُولُوجِي", ar: "الأشعة" },
+          { en: "Laboratory", pron: "لَابْرَتُورِي", ar: "المختبر" },
+          { en: "Pharmacy", pron: "فَارْمَسِي", ar: "الصيدلية" },
+          { en: "Rehabilitation", pron: "رِيهَابِلِيتِيشِن", ar: "التأهيل" }
+        ]
+      },
+      {
+        titleEn: "Essay 5: Hospital Administration and Support Services",
+        titlePron: "إِيسِي فَايْف (مقالي 5): هُوسْبِتَل (المستشفى) أَدْمِنِسْتْرِيشِن (إدارة) آند (و) سَبُورْت (المساندة) سِيرْفِسِز (الخدمات)",
+        titleAr: "إدارة المستشفى والخدمات المساندة",
+        items: [
+          { en: "Hospital administration", pron: "هُوسْبِتَل أَدْمِنِسْتْرِيشِن", ar: "إدارة المستشفى" },
+          { en: "Human resources", pron: "هْيُومَن رِيسُورْسِز", ar: "الموارد البشرية" },
+          { en: "Environmental services", pron: "إِنْفَايْرُونْمِنْتَل سِيرْفِسِز", ar: "الخدمات البيئية" },
+          { en: "Food services", pron: "فُود سِيرْفِسِز", ar: "الخدمات الغذائية" },
+          { en: "Information technology", pron: "إِنْفُورْمِيشِن تِكْنُولُوجِي", ar: "تقنية المعلومات" },
+          { en: "Supply chain management", pron: "سَبْلاي تْشِين مَانِيجْمِنْت", ar: "إدارة سلسلة الإمداد" }
+        ]
+      },
+      {
+        titleEn: "Essay 6: Dimensions of Healthcare Quality",
+        titlePron: "إِيسِي سِكْس (مقالي 6): دَايْمِنْشِنْز (أبعاد) أُوف (الـ) هِيلْث كِير (الرعاية الصحية) كْوَالِتِي (جودة)",
+        titleAr: "أبعاد جودة الرعاية الصحية",
+        items: [
+          { en: "Safety", pron: "سِيفْتِي", ar: "السلامة" },
+          { en: "Effectiveness", pron: "إِفِيكْتِفْنِس", ar: "الفعالية" },
+          { en: "Patient-centeredness", pron: "بِيشَنْت سِينْتَرْدْنِس", ar: "التمركز حول المريض" },
+          { en: "Timeliness", pron: "تَايْمْلِينِس", ar: "التوقيت المناسب" },
+          { en: "Efficiency", pron: "إِفِيشِنْسِي", ar: "الكفاءة" },
+          { en: "Equity", pron: "إِكْوِتِي", ar: "العدالة" }
+        ]
+      }
+    ];
+
+    let score = 0;
+    let answered = 0;
+    const answeredSet = new Set();
+
+    function updateScore(key, isCorrect) {
+      if (!answeredSet.has(key)) {
+        answeredSet.add(key);
+        answered++;
+        if (isCorrect) score++;
+        document.getElementById('score-val').textContent = score;
+        document.getElementById('answered-val').textContent = answered;
+      }
+    }
+
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const cleanText = text
+          .replace(/->/g, ', ')
+          .replace(/\bHLD\b/g, 'High-level disinfection')
+          .replace(/\bLLD\b/g, 'Low-level disinfection')
+          .replace(/\bMOH\b/g, 'M O H')
+          .replace(/\bICU\b/g, 'I C U')
+          .replace(/\bNICU\b/g, 'N I C U');
+        const u = new SpeechSynthesisUtterance(cleanText);
+        u.lang = 'en-US';
+        u.rate = 0.85;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function switchTab(tab) {
+      ['tf', 'mcq', 'comp', 'list'].forEach(t => {
+        document.getElementById('sec-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tab-' + t);
+        if (t === tab) {
+          btn.className = "tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl bg-[#00427A] text-white text-xs sm:text-sm font-extrabold shadow-xs";
+        } else {
+          btn.className = "tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl bg-[#EBF5FB] text-[#00427A] text-xs sm:text-sm font-extrabold hover:bg-sky-100";
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAll() {
+      // 1. Render True/False
+      const tfSec = document.getElementById('sec-tf');
+      tfSec.innerHTML = tfQuestions.map((item, idx) => `
+        <div id="tf-card-${idx}" class="bg-white p-4 sm:p-5 rounded-2xl border border-[#B8D8EE] shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div dir="ltr" class="text-left flex-1">
+              <span class="font-en text-xs font-extrabold text-[#0077B6] mr-1.5">${idx + 1}.</span>
+              <span class="font-en font-bold text-slate-900 text-sm sm:text-base">${item.q}</span>
+              <button onclick="speakText('${item.q.replace(/'/g, "\\'")}')" class="ml-2 text-xs text-[#0077B6] hover:underline font-sans">🔊</button>
+            </div>
+            <div class="flex items-center gap-2 shrink-0" id="tf-btns-${idx}">
+              <button onclick="checkTF(${idx}, 'True')" class="px-4 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-800 border border-emerald-300 text-xs font-extrabold transition">True (صح)</button>
+              <button onclick="checkTF(${idx}, 'False')" class="px-4 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-600 hover:text-white text-rose-800 border border-rose-300 text-xs font-extrabold transition">False (خطأ)</button>
+            </div>
+          </div>
+          <div id="tf-fb-${idx}" class="hidden mt-3 pt-2.5 border-t border-slate-100 text-xs sm:text-sm font-bold"></div>
+        </div>
+      `).join('');
+
+      // 2. Render MCQs
+      const mcqSec = document.getElementById('sec-mcq');
+      mcqSec.innerHTML = mcqQuestions.map((item, idx) => `
+        <div id="mcq-card-${idx}" class="bg-white p-5 rounded-2xl border border-[#B8D8EE] shadow-2xs">
+          <div dir="ltr" class="text-left mb-3 flex items-start justify-between gap-2">
+            <p class="font-en font-extrabold text-sm sm:text-base text-[#00427A]">${item.q}</p>
+            <button onclick="speakText('${item.q.replace(/'/g, "\\'").replace(/[-]{2,}/g, 'blank')}')" class="text-xs text-[#0077B6] shrink-0">🔊</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="mcq-opts-${idx}">
+            ${item.opts.map((opt, oIdx) => `
+              <button onclick="checkMCQ(${idx}, ${oIdx})" id="mcq-btn-${idx}-${oIdx}" dir="ltr" class="text-left font-en text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl bg-[#F4F8FB] hover:bg-[#EBF5FB] border border-[#B8D8EE] text-slate-800 transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="mcq-fb-${idx}" class="hidden mt-3 pt-2 border-t border-slate-100 text-xs sm:text-sm font-extrabold"></div>
+        </div>
+      `).join('');
+
+      // 3. Render Complete
+      const compSec = document.getElementById('sec-comp');
+      compSec.innerHTML = `
+        <div class="bg-[#EBF5FB] border border-[#B8D8EE] p-4 rounded-2xl text-xs sm:text-sm font-bold text-[#00427A] mb-3">
+          💡 اكتب البادئة أو اللاحقة الطبية المناسبة (مثل: <span dir="ltr" class="font-en">ectomy, centesis, oscopy, nephro, rhino, thoraco, angio, colo, cysto, gastro</span>) ثم اضغط "تحقق":
+        </div>
+      ` + compQuestions.map((item, idx) => `
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-[#B8D8EE] shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div dir="ltr" class="text-left flex-1">
+              <span class="font-en text-xs font-extrabold text-[#0077B6] mr-1">${idx + 1}.</span>
+              <span class="font-en font-bold text-sm sm:text-base text-slate-800">------------------ ${item.def}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="comp-in-${idx}" type="text" dir="ltr" placeholder="اكتب الإجابة..." class="font-en text-sm font-bold px-3 py-1.5 rounded-xl border border-[#B8D8EE] bg-[#F4F8FB] w-36 focus:outline-none focus:ring-2 focus:ring-[#0077B6]" />
+              <button onclick="checkComp(${idx})" class="px-3.5 py-1.5 rounded-xl bg-[#00427A] hover:bg-[#0077B6] text-white text-xs font-extrabold">تحقق</button>
+            </div>
+          </div>
+          <div id="comp-fb-${idx}" class="hidden mt-2.5 pt-2 border-t border-slate-100 text-xs sm:text-sm font-extrabold"></div>
+        </div>
+      `).join('');
+
+      // 4. Render Lists & Essays with Audio, Arabic Pronunciation, and Translation
+      const listSec = document.getElementById('sec-list');
+      listSec.innerHTML = listAndEssayData.map((item, idx) => `
+        <div class="bg-white p-5 rounded-2xl border border-[#B8D8EE] shadow-2xs">
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-3">
+            <div class="flex-1 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2" dir="ltr">
+                <h3 class="font-en font-extrabold text-sm sm:text-base text-[#00427A] text-left">${item.titleEn}</h3>
+                <button onclick="speakText('${item.titleEn.replace(/'/g, "\'")}')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-[#00427A] text-xs font-bold shrink-0">🔊 نطق السؤال</button>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 text-amber-950 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+                🗣️ نطق السؤال كلمة بكلمة: ${item.titlePron}
+              </div>
+              <div class="text-xs sm:text-sm font-extrabold text-[#0077B6]">
+                🇸🇦 ترجمة السؤال: ${item.titleAr}
+              </div>
+            </div>
+            <button onclick="toggleReveal(${idx})" id="rev-btn-${idx}" class="px-3.5 py-2 rounded-xl bg-[#0077B6] text-white text-xs font-extrabold shrink-0">👁️ إظهار / إخفاء الإجابة النموذجية</button>
+          </div>
+          <textarea rows="3" placeholder="اكتب إجابتك هنا لاختبار حفظك قبل إظهار الحل..." class="w-full p-3 rounded-xl bg-[#F4F8FB] border border-[#B8D8EE] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0077B6]"></textarea>
+          <div id="rev-box-${idx}" class="hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-300">
+            <div class="text-xs font-extrabold text-emerald-900 mb-3">✅ الإجابة النموذجية المختصرة (مع النطق والترجمة):</div>
+            <div class="space-y-2.5">
+              ${item.items.map(line => `
+                <div class="bg-white/95 p-3 rounded-xl border border-emerald-200 flex flex-col gap-1.5">
+                  <div class="flex items-center justify-between gap-2" dir="ltr">
+                    <span class="font-en font-extrabold text-xs sm:text-sm text-slate-900 text-left">• ${line.en}</span>
+                    <button onclick="speakText('${line.en.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-sky-100 hover:bg-sky-200 text-[#00427A] text-xs font-bold shrink-0">🔊 استمع</button>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-md font-bold">🗣️ النطق: ${line.pron}</span>
+                    <span class="text-emerald-900 font-extrabold">🇸🇦 المعنى: ${line.ar}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function checkTF(idx, choice) {
+      const item = tfQuestions[idx];
+      const isCorrect = choice === item.ans;
+      updateScore('tf-' + idx, isCorrect);
+      const fb = document.getElementById('tf-fb-' + idx);
+      fb.classList.remove('hidden');
+      fb.className = `mt-3 pt-2.5 border-t text-xs sm:text-sm font-bold ${isCorrect ? 'border-emerald-200 text-emerald-800' : 'border-rose-200 text-rose-800'}`;
+      fb.innerHTML = `${isCorrect ? '✅ إجابة صحيحة!' : '❌ إجابة خاطئة!'} — ${item.exp}`;
+      const card = document.getElementById('tf-card-' + idx);
+      card.classList.add(isCorrect ? 'border-emerald-400' : 'border-rose-400');
+    }
+
+    function checkMCQ(idx, oIdx) {
+      const item = mcqQuestions[idx];
+      const chosen = item.opts[oIdx];
+      const isCorrect = chosen.toLowerCase() === item.ans.toLowerCase();
+      updateScore('mcq-' + idx, isCorrect);
+
+      item.opts.forEach((opt, i) => {
+        const btn = document.getElementById(`mcq-btn-${idx}-${i}`);
+        btn.disabled = true;
+        if (opt.toLowerCase() === item.ans.toLowerCase()) {
+          btn.className = "text-left font-en text-xs sm:text-sm font-extrabold px-3.5 py-2.5 rounded-xl bg-emerald-100 border-2 border-emerald-500 text-emerald-900";
+        } else if (i === oIdx && !isCorrect) {
+          btn.className = "text-left font-en text-xs sm:text-sm font-extrabold px-3.5 py-2.5 rounded-xl bg-rose-100 border-2 border-rose-500 text-rose-900";
+        }
+      });
+
+      const fb = document.getElementById('mcq-fb-' + idx);
+      fb.classList.remove('hidden');
+      fb.className = `mt-3 pt-2 border-t text-xs sm:text-sm font-extrabold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}`;
+      fb.textContent = isCorrect ? `✅ أحسنت! الإجابة الصحيحة هي: ${item.ans}` : `❌ خطأ! الإجابة الصحيحة هي: ${item.ans}`;
+    }
+
+    function checkComp(idx) {
+      const item = compQuestions[idx];
+      const val = document.getElementById('comp-in-' + idx).value.trim().toLowerCase().replace(/^-+|-+$/g, '');
+      const valid = item.ans.map(a => a.replace(/^-+|-+$/g, ''));
+      const isCorrect = valid.includes(val);
+      updateScore('comp-' + idx, isCorrect);
+      const fb = document.getElementById('comp-fb-' + idx);
+      fb.classList.remove('hidden');
+      fb.className = `mt-2.5 pt-2 border-t text-xs sm:text-sm font-extrabold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}`;
+      fb.textContent = isCorrect ? `✅ صحيح! (${item.display})` : `❌ الإجابة الصحيحة هي: ${item.display}`;
+    }
+
+    function toggleReveal(idx) {
+      document.getElementById('rev-box-' + idx).classList.toggle('hidden');
+    }
+
+    function resetAll() {
+      score = 0;
+      answered = 0;
+      answeredSet.clear();
+      document.getElementById('score-val').textContent = '0';
+      document.getElementById('answered-val').textContent = '0';
+      renderAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>
